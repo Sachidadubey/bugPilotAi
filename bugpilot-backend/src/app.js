@@ -58,7 +58,7 @@ app.use(globalLimiter);
 // This MUST come before express.json()
 app.use("/api/v1/payment/webhook", express.raw({ type: "application/json" }),
   (req, _res, next) => {
-    req.rawBody = req.body.toString("utf8");
+    req.rawBody = req.body; // the exact bytes Razorpay signed (a Buffer from express.raw); never decode it
     next();
   }
 );

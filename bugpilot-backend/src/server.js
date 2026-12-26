@@ -5,6 +5,7 @@ config();  // synchronous — yahan tak sab env loaded
 
 import logger          from "./config/logger.js";
 import connectDB       from "./config/db.js";
+import { validatePaymentSecrets } from "./config/paymentSecrets.js";
 import { connectRedis } from "./config/redis.js";
 import { initGemini } from "./config/gemini.js";
 import { initRazorpay } from "./config/razorpay.js";
@@ -14,6 +15,16 @@ import app from "./app.js";
 
 
 const startServer = async () => {
+  // Configuration first: without valid payment secrets the server must not start. Setting exitCode
+  // (instead of calling process.exit) lets the log line reach stdout before the process ends.
+  try {
+    validatePaymentSecrets();
+  } catch (err) {
+    logger.error(`Server startup failed: ${err.message}`);
+    process.exitCode = 1;
+    return;
+  }
+
   try {
     await connectDB();
     await connectRedis();
